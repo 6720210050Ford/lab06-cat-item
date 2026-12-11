@@ -3,35 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>การ์ดแมวและการ์ดไอเท็ม</title>
+  <title>AR Hero Collectibles · การ์ดฮีโร่</title>
   <style>
-    body { margin: 24px auto; padding: 0 16px; max-width: 980px;
+    body { margin: 24px auto; padding: 0 16px; max-width: 1200px;
       font: 1rem system-ui, sans-serif; color: #182439; }
-    main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 24px; }
+    main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 20px; }
     figure { margin: 0; }
     figcaption { margin-bottom: 8px; font-weight: 700; }
     img { display: block; width: 100%; height: auto; }
-    @page { size: A4 landscape; margin: 12mm; }
+    @page { size: A4 landscape; margin: 10mm; }
     @media print {
       body { margin: 0; padding: 0; }
       h1, p { display: none; }
-      main { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }
+      main { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8mm; }
       figure { break-inside: avoid; }
-      img { max-width: 100%; max-height: 140mm; width: auto; height: auto; }
+      img { width: 100%; max-height: 175mm; object-fit: contain; }
     }
   </style>
 </head>
 <body>
-  <h1>การ์ดแมวและการ์ดไอเท็ม</h1>
-  <p>เปิดหน้านี้บนอีกจอหรือพิมพ์แล้วตัดแยกสองใบ ใช้แผ่นกระดาษบังทีละใบเพื่อทดสอบ</p>
+  <h1>AR Hero Collectibles · การ์ดฮีโร่ 3 ใบ</h1>
+  <p>เปิดบนอีกจอหรือพิมพ์แล้วตัดแยก ใช้สแกน Farmer, Artist และ Police แสดงการ์ดให้เห็นเต็มใบและไม่ซ้อนกัน</p>
   <main>
     <figure>
-      <figcaption>ใบที่ 1 · แมว</figcaption>
-      <img src="assets/cat-card.png" alt="ภาพเป้าหมายสำหรับการ์ดแมว">
+      <figcaption>ใบที่ 1 · Farmer</figcaption>
+      <img src="assets/villager-farmer-card.png" alt="การ์ดฮีโร่ Farmer">
     </figure>
     <figure>
-      <figcaption>ใบที่ 2 · ไอเท็มปลา</figcaption>
-      <img src="assets/item-card.png" alt="ภาพเป้าหมายสำหรับการ์ดไอเท็มปลา">
+      <figcaption>ใบที่ 2 · Artist</figcaption>
+      <img src="assets/villager-painter-card.png" alt="การ์ดฮีโร่ Artist">
+    </figure>
+    <figure>
+      <figcaption>ใบที่ 3 · Police</figcaption>
+      <img src="assets/villager-police-card.png" alt="การ์ดฮีโร่ Police">
     </figure>
   </main>
 </body>

@@ -1,76 +1,165 @@
 const scene = document.querySelector('a-scene');
-const catTarget = document.querySelector('#cat-target');
-const itemTarget = document.querySelector('#item-target');
-const catMotion = document.querySelector('#cat-motion');
-const powerRing = document.querySelector('#power-ring');
-const catStatus = document.querySelector('#cat-status');
-const itemStatus = document.querySelector('#item-status');
-const message = document.querySelector('#message');
+const message = document.querySelector('#team-message');
 
-const demoMode = new URLSearchParams(location.search).has('demo');
-// เก็บสถานะการ์ดแยกกัน ทำให้ส่องใบไหนก่อนก็ได้
-const state = { catSeen: false, itemSeen: false };
-let powered = false;
+const heroes = [
+  {
+    key: 'farmer',
+    label: 'Farmer',
+    target: document.querySelector('#farmer-target'),
+    model: document.querySelector('#farmer-model'),
+    status: document.querySelector('#farmer-status'),
+    basePosition: '0 -0.45 0.03',
+    auraColor: '#67d39b',
+    sparkColors: ['#ffda63', '#63d8b8', '#f28c45']
+  },
+  {
+    key: 'painter',
+    label: 'Artist',
+    target: document.querySelector('#painter-target'),
+    model: document.querySelector('#painter-model'),
+    status: document.querySelector('#painter-status'),
+    basePosition: '0 -0.43 0.03',
+    auraColor: '#ff70c5',
+    sparkColors: ['#ff70c5', '#ffd166', '#69d8ff']
+  },
+  {
+    key: 'police',
+    label: 'Police',
+    target: document.querySelector('#police-target'),
+    model: document.querySelector('#police-model'),
+    status: document.querySelector('#police-status'),
+    basePosition: '0 -0.43 0.03',
+    auraColor: '#59baff',
+    sparkColors: ['#59baff', '#ffd166', '#ff5964']
+  }
+];
 
-function shouldPowerCat() {
-  return state.catSeen && state.itemSeen;
+const state = { farmer: false, painter: false, police: false };
+let currentMode = '';
+
+function createEffects(hero) {
+  const aura = document.createElement('a-ring');
+  aura.id = `${hero.key}-duo-aura`;
+  aura.setAttribute('visible', false);
+  aura.setAttribute('position', '0 0 0.06');
+  aura.setAttribute('radius-inner', '0.43');
+  aura.setAttribute('radius-outer', '0.48');
+  aura.setAttribute('material', `shader: flat; color: ${hero.auraColor}; side: double`);
+  aura.setAttribute('animation__pulse', {
+    property: 'scale', from: '0.88 0.88 0.88', to: '1.12 1.12 1.12',
+    dur: 720, dir: 'alternate', loop: true, easing: 'easeInOutSine'
+  });
+  hero.target.appendChild(aura);
+  hero.aura = aura;
+
+  const fireworks = document.createElement('a-entity');
+  fireworks.id = `${hero.key}-trio-fireworks`;
+  fireworks.setAttribute('visible', false);
+  const endpoints = [
+    [-0.42, 0.82], [-0.28, 1.02], [0, 0.91],
+    [0.28, 1.02], [0.42, 0.82], [0, 1.1]
+  ];
+
+  endpoints.forEach(([x, y], index) => {
+    const spark = document.createElement('a-sphere');
+    const color = hero.sparkColors[index % hero.sparkColors.length];
+    spark.setAttribute('radius', '0.04');
+    spark.setAttribute('position', '0 0.62 0.08');
+    spark.setAttribute('material', `shader: flat; color: ${color}`);
+    spark.setAttribute('animation__burst', {
+      property: 'position',
+      from: '0 0.62 0.08',
+      to: `${x} ${y} 0.08`,
+      dur: 850,
+      delay: index * 110,
+      dir: 'alternate',
+      loop: true,
+      easing: 'easeOutCubic'
+    });
+    spark.setAttribute('animation__twinkle', {
+      property: 'scale',
+      from: '0.08 0.08 0.08',
+      to: '1 1 1',
+      dur: 650,
+      delay: index * 110,
+      dir: 'alternate',
+      loop: true,
+      easing: 'easeInOutSine'
+    });
+    fireworks.appendChild(spark);
+  });
+
+  hero.target.appendChild(fireworks);
+  hero.fireworks = fireworks;
+}
+
+function getMode(count) {
+  if (count === 3) return 'trio';
+  if (count === 2) return 'duo';
+  return 'solo';
 }
 
 function render() {
-  // หน้าเดโม (?demo) ใช้เงื่อนไขที่เตรียมไว้ URL ปกติเรียก shouldPowerCat() ที่นิสิตเติม
-  const nextPowered = demoMode ? state.catSeen && state.itemSeen : shouldPowerCat();
-  catStatus.textContent = state.catSeen ? 'พบแล้ว' : 'ยังไม่พบ';
-  itemStatus.textContent = state.itemSeen ? 'พบแล้ว' : 'ยังไม่พบ';
+  const seenCount = heroes.filter((hero) => state[hero.key]).length;
+  const mode = getMode(seenCount);
 
-  if (nextPowered !== powered) {
-    powered = nextPowered;
-    powerRing.setAttribute('visible', powered);
-    message.classList.toggle('powered', powered);
+  heroes.forEach((hero) => {
+    const seen = state[hero.key];
+    hero.status.textContent = seen ? 'พบแล้ว' : 'ยังไม่พบ';
+    hero.aura.setAttribute('visible', mode === 'duo' && seen);
+    hero.fireworks.setAttribute('visible', mode === 'trio' && seen);
+  });
 
-    if (powered) {
-      catMotion.setAttribute('animation__power', {
-        property: 'position', from: '0 0 0', to: '0 0.12 0',
-        dur: 420, dir: 'alternate', loop: true, easing: 'easeInOutSine'
+  if (mode !== currentMode) {
+    currentMode = mode;
+    heroes.forEach((hero) => {
+      hero.model.removeAttribute('animation__team');
+      if (!state[hero.key] || mode === 'solo') {
+        hero.model.setAttribute('position', hero.basePosition);
+        return;
+      }
+
+      const bounce = mode === 'trio' ? 0.18 : 0.08;
+      hero.model.setAttribute('animation__team', {
+        property: 'position',
+        from: hero.basePosition,
+        to: `0 ${parseFloat(hero.basePosition.split(' ')[1]) + bounce} 0.03`,
+        dur: mode === 'trio' ? 520 : 820,
+        dir: 'alternate',
+        loop: true,
+        easing: 'easeInOutSine'
       });
-    } else {
-      catMotion.removeAttribute('animation__power');
-      catMotion.setAttribute('position', '0 0 0');
-    }
+    });
   }
 
-  if (powered) {
-    message.textContent = 'แมวได้พลังแล้ว! พร้อมลุย!';
-  } else if (state.catSeen && state.itemSeen) {
-    message.textContent = 'พบทั้งสองใบแล้ว · เติม TODO ให้แมวตอบสนอง';
-  } else if (state.catSeen) {
-    message.textContent = 'แมวรอไอเท็ม · ขยับการ์ดไอเท็มเข้ากล้อง';
-  } else if (state.itemSeen) {
-    message.textContent = 'พบไอเท็ม · ขยับการ์ดแมวเข้ากล้อง';
+  if (seenCount === 3) {
+    message.textContent = 'ทีมครบ 3! พลุฉลองล้อมฮีโร่ทุกคน';
+  } else if (seenCount === 2) {
+    message.textContent = 'คอมโบคู่! โล่พลังของทีมทำงาน';
+  } else if (seenCount === 1) {
+    const hero = heroes.find((entry) => state[entry.key]);
+    message.textContent = `${hero.label} เข้าทีมแล้ว · สแกนอีกใบเพื่อเปิดคอมโบ`;
   } else {
-    message.textContent = 'ส่องการ์ดแมวหรือการ์ดไอเท็ม';
+    message.textContent = 'สแกนการ์ด Farmer, Artist หรือ Police';
   }
 }
 
-// key ระบุว่าจะอัปเดต catSeen หรือ itemSeen ตามการ์ดที่ส่งเข้ามา
-function watchTarget(target, key) {
-  // พบการ์ดใบนี้ ให้ตั้งสถานะเป็น true แล้วตรวจเงื่อนไขทั้งคู่อีกครั้ง
-  target.addEventListener('targetFound', () => {
-    state[key] = true;
+heroes.forEach((hero) => {
+  createEffects(hero);
+  hero.target.addEventListener('targetFound', () => {
+    state[hero.key] = true;
     render();
   });
-  // ติดตามการ์ดใบนี้ไม่ได้แล้ว ให้ตั้งสถานะเป็น false แล้วอัปเดตหน้าจอและพลังของแมว
-  target.addEventListener('targetLost', () => {
-    state[key] = false;
+  hero.target.addEventListener('targetLost', () => {
+    state[hero.key] = false;
     render();
   });
-}
+});
 
-watchTarget(catTarget, 'catSeen');
-watchTarget(itemTarget, 'itemSeen');
 scene.addEventListener('arReady', render);
 scene.addEventListener('arError', () => {
-  message.textContent = 'เปิด AR ไม่ได้ · ตรวจสิทธิ์กล้องและพาธไฟล์ .mind';
+  message.textContent = 'เปิด AR ไม่ได้ · ตรวจสิทธิ์กล้องและไฟล์ villager-trio.mind';
 });
 if (!window.isSecureContext) {
-  message.textContent = 'เปิดผ่านลิงก์ HTTPS ของ GitHub Pages เพื่อใช้กล้อง';
+  message.textContent = 'เปิดผ่านลิงก์ HTTPS เพื่อใช้กล้อง';
 }
