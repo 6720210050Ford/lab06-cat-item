@@ -67,6 +67,46 @@ function createEffects(hero) {
   hero.target.appendChild(rainbowAura);
   hero.rainbowAura = rainbowAura;
 
+  const natureLeaves = document.createElement('a-entity');
+  natureLeaves.id = `${hero.key}-nature-leaves`;
+  natureLeaves.setAttribute('visible', false);
+  for (let index = 0; index < 8; index += 1) {
+    const angle = (index / 8) * Math.PI * 2;
+    const leaf = document.createElement('a-sphere');
+    leaf.setAttribute('radius', '0.07');
+    leaf.setAttribute('position', `${Math.cos(angle) * 0.53} ${Math.sin(angle) * 0.53} 0.08`);
+    leaf.setAttribute('scale', '1 0.45 0.2');
+    leaf.setAttribute('rotation', `0 0 ${angle * 57.2958}`);
+    leaf.setAttribute('material', `shader: flat; color: ${index % 2 ? '#65c96f' : '#a6e66e'}`);
+    natureLeaves.appendChild(leaf);
+  }
+  natureLeaves.setAttribute('animation__orbit', {
+    property: 'rotation', from: '0 0 0', to: '0 0 360',
+    dur: 7000, loop: true, easing: 'linear'
+  });
+  hero.target.appendChild(natureLeaves);
+  hero.natureLeaves = natureLeaves;
+
+  const siren = document.createElement('a-entity');
+  siren.id = `${hero.key}-police-siren`;
+  siren.setAttribute('visible', false);
+  [
+    { x: -0.13, color: '#367dff', delay: 0 },
+    { x: 0.13, color: '#ff3b4e', delay: 180 }
+  ].forEach(({ x, color, delay }) => {
+    const light = document.createElement('a-sphere');
+    light.setAttribute('radius', '0.075');
+    light.setAttribute('position', `${x} 1.02 0.08`);
+    light.setAttribute('material', `shader: flat; color: ${color}; emissive: ${color}; opacity: 0.25`);
+    light.setAttribute('animation__flash', {
+      property: 'material.opacity', from: 0.2, to: 1,
+      dur: 360, delay, dir: 'alternate', loop: true, easing: 'linear'
+    });
+    siren.appendChild(light);
+  });
+  hero.target.appendChild(siren);
+  hero.siren = siren;
+
   const fireworks = document.createElement('a-entity');
   fireworks.id = `${hero.key}-trio-fireworks`;
   fireworks.setAttribute('visible', false);
@@ -114,33 +154,20 @@ function getMode(count) {
   return 'solo';
 }
 
-function getPairEffect(activeHeroes) {
-  const pair = activeHeroes.map((hero) => hero.key).sort().join('+');
-  if (pair === 'painter+police') {
-    return { type: 'police', color: '#58aaff', message: 'Little Artist + City Hero: วงแหวนไซเรนตำรวจ!' };
-  }
-  if (pair === 'nature+painter') {
-    return { type: 'rainbow', message: 'Nature Hero + Little Artist: วงแหวนสีรุ้ง!' };
-  }
-  return { type: 'nature', color: '#72d572', message: 'Nature Hero + City Hero: โล่พลังธรรมชาติ!' };
-}
-
 function render() {
   const seenCount = heroes.filter((hero) => state[hero.key]).length;
   const mode = getMode(seenCount);
-  const activeHeroes = heroes.filter((hero) => state[hero.key]);
-  const pairEffect = mode === 'duo' ? getPairEffect(activeHeroes) : null;
 
   heroes.forEach((hero) => {
     const seen = state[hero.key];
     hero.status.textContent = seen ? 'พบแล้ว' : 'ยังไม่พบ';
-    const pairActive = mode === 'duo' && seen;
-    const rainbowActive = pairActive && pairEffect.type === 'rainbow';
-    hero.aura.setAttribute('visible', pairActive && !rainbowActive);
-    hero.rainbowAura.setAttribute('visible', rainbowActive);
+    hero.aura.setAttribute('visible', seen && hero.key !== 'painter');
+    hero.aura.setAttribute('material', 'color', hero.key === 'police' ? '#58aaff' : hero.auraColor);
+    hero.rainbowAura.setAttribute('visible', seen && hero.key === 'painter');
+    hero.natureLeaves.setAttribute('visible', seen && hero.key === 'nature');
+    hero.siren.setAttribute('visible', seen && hero.key === 'police');
     hero.fireworks.setAttribute('visible', mode === 'trio' && seen);
-    hero.aura.setAttribute('material', 'color', pairActive ? pairEffect.color || hero.auraColor : hero.auraColor);
-    if (pairActive && pairEffect.type === 'police') {
+    if (seen && hero.key === 'police') {
       hero.aura.setAttribute('animation__blink', {
         property: 'material.opacity', from: 0.25, to: 1,
         dur: 360, dir: 'alternate', loop: true, easing: 'easeInOutSine'
@@ -149,7 +176,7 @@ function render() {
       hero.aura.removeAttribute('animation__blink');
     }
 
-    if (rainbowActive) {
+    if (seen && hero.key === 'painter') {
       hero.rainbowAura.setAttribute('animation__spin', {
         property: 'rotation', from: '0 0 0', to: '0 0 360',
         dur: 2800, loop: true, easing: 'linear'
@@ -184,12 +211,18 @@ function render() {
   if (seenCount === 3) {
     message.textContent = 'ตรวจพบการ์ดครบ 3 ใบ · พลุฉลองรอบโมเดลแต่ละตัว';
   } else if (seenCount === 2) {
-    message.textContent = pairEffect.message;
+    const activeLabels = heroes.filter((hero) => state[hero.key]).map((hero) => hero.label);
+    message.textContent = `${activeLabels.join(' + ')} · เอฟเฟกต์ของแต่ละตัวทำงานแยกกัน`;
   } else if (seenCount === 1) {
     const hero = heroes.find((entry) => state[entry.key]);
-    message.textContent = `พบ ${hero.label} แล้ว · เห็นการ์ดคู่พร้อมกันเพื่อแสดงเอฟเฟกต์พิเศษ`;
+    const effects = {
+      nature: 'วงใบไม้สีเขียวหมุน',
+      painter: 'วงแหวนสีรุ้งหมุน',
+      police: 'วงแหวนไซเรนสีน้ำเงิน-แดงกระพริบ'
+    };
+    message.textContent = `พบ ${hero.label} แล้ว · ${effects[hero.key]}`;
   } else {
-    message.textContent = 'สแกนการ์ดแต่ละใบเพื่อดูโมเดลของฮีโร่นั้น';
+    message.textContent = 'แต่ละการ์ดแสดงโมเดลและเอฟเฟกต์ของตัวเอง';
   }
 }
 
