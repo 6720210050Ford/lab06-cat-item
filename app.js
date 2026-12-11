@@ -186,9 +186,9 @@ function render() {
     message.textContent = pairEffect.message;
   } else if (seenCount === 1) {
     const hero = heroes.find((entry) => state[entry.key]);
-    message.textContent = `${hero.label} เข้าทีมแล้ว · สแกนอีกใบเพื่อเปิดคอมโบ`;
+    message.textContent = `พบ ${hero.label} แล้ว · วางการ์ดอีกใบในเฟรมเดียวกันเพื่อเปิดคอมโบ`;
   } else {
-    message.textContent = 'สแกนการ์ด Farmer, Artist หรือ Police';
+    message.textContent = 'วางการ์ดฮีโร่ 1–3 ใบให้กล้องเห็นพร้อมกัน';
   }
 }
 
