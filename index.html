@@ -4,10 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AR Hero Collectibles</title>
-  <!-- โหลดตามลำดับ A-Frame สร้างฉาก 3D, MindAR ติดตามภาพ และ aframe-extras เล่นคลิปใน GLB -->
+  <!-- โหลดตามลำดับ A-Frame สร้างฉาก 3D และ MindAR ติดตามภาพ -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.2.0/dist/aframe-extras.loaders.min.js"></script>
   <style>
     body { margin: 0; font: 1rem system-ui, sans-serif; }
     .hud { position: fixed; inset: 12px 12px auto; z-index: 3; padding: 12px 16px;
@@ -20,7 +19,7 @@
 <body>
   <header class="hud">
     <h1>AR Hero Collectibles</h1>
-    <p>Nature Hero <b id="farmer-status">ยังไม่พบ</b> · Little Artist <b id="painter-status">ยังไม่พบ</b> · City Hero <b id="police-status">ยังไม่พบ</b></p>
+    <p>Nature Hero <b id="nature-status">ยังไม่พบ</b> · Little Artist <b id="painter-status">ยังไม่พบ</b> · City Hero <b id="police-status">ยังไม่พบ</b></p>
     <p id="team-message" role="status" aria-live="polite">สแกนการ์ดฮีโร่เพื่อเรียกทีม</p>
   </header>
 
@@ -28,7 +27,7 @@
            color-space="sRGB" renderer="colorManagement: true"
            vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
     <a-assets>
-      <a-asset-item id="farmer-glb" src="assets/villager-farmer.glb"></a-asset-item>
+      <a-asset-item id="nature-glb" src="assets/cozy-villager-kid.glb"></a-asset-item>
       <a-asset-item id="painter-glb" src="assets/villager-painter.glb"></a-asset-item>
       <a-asset-item id="police-glb" src="assets/villager-police.glb"></a-asset-item>
     </a-assets>
@@ -36,8 +35,8 @@
     <a-light type="ambient" intensity="0.7"></a-light>
     <a-light type="directional" intensity="1.2" position="0.5 1 1.5"></a-light>
 
-    <a-entity id="farmer-target" mindar-image-target="targetIndex: 0">
-      <a-gltf-model id="farmer-model" src="#farmer-glb" position="0 -0.61 0.18"
+    <a-entity id="nature-target" mindar-image-target="targetIndex: 0">
+      <a-gltf-model id="nature-model" src="#nature-glb" position="0 -0.59 0.18"
                     scale="0.65 0.65 0.65"
                     animation__idle="property: rotation; from: 0 -4 0; to: 0 4 0; dur: 2200; dir: alternate; loop: true; easing: easeInOutSine"></a-gltf-model>
     </a-entity>
@@ -52,6 +51,6 @@
                     animation__idle="property: rotation; from: 0 -3 0; to: 0 3 0; dur: 2100; dir: alternate; loop: true; easing: easeInOutSine"></a-gltf-model>
     </a-entity>
   </a-scene>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

@@ -3,12 +3,12 @@ const message = document.querySelector('#team-message');
 
 const heroes = [
   {
-    key: 'farmer',
+    key: 'nature',
     label: 'Nature Hero',
-    target: document.querySelector('#farmer-target'),
-    model: document.querySelector('#farmer-model'),
-    status: document.querySelector('#farmer-status'),
-    basePosition: '0 -0.61 0.18',
+    target: document.querySelector('#nature-target'),
+    model: document.querySelector('#nature-model'),
+    status: document.querySelector('#nature-status'),
+    basePosition: '0 -0.59 0.18',
     auraColor: '#67d39b',
     sparkColors: ['#ffda63', '#63d8b8', '#f28c45']
   },
@@ -34,7 +34,7 @@ const heroes = [
   }
 ];
 
-const state = { farmer: false, painter: false, police: false };
+const state = { nature: false, painter: false, police: false };
 let currentMode = '';
 
 function createEffects(hero) {
@@ -119,7 +119,7 @@ function getPairEffect(activeHeroes) {
   if (pair === 'painter+police') {
     return { type: 'police', color: '#58aaff', message: 'Little Artist + City Hero: วงแหวนไซเรนตำรวจ!' };
   }
-  if (pair === 'farmer+painter') {
+  if (pair === 'nature+painter') {
     return { type: 'rainbow', message: 'Nature Hero + Little Artist: วงแหวนสีรุ้ง!' };
   }
   return { type: 'nature', color: '#72d572', message: 'Nature Hero + City Hero: โล่พลังธรรมชาติ!' };
@@ -188,7 +188,7 @@ function render() {
     const hero = heroes.find((entry) => state[entry.key]);
     message.textContent = `พบ ${hero.label} แล้ว · วางการ์ดอีกใบในเฟรมเดียวกันเพื่อเปิดคอมโบ`;
   } else {
-    message.textContent = 'วางการ์ดฮีโร่ 1–3 ใบให้กล้องเห็นพร้อมกัน';
+    message.textContent = 'วางการ์ด Nature, Artist หรือ Police ให้กล้องเห็นพร้อมกัน';
   }
 }
 
