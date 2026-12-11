@@ -182,12 +182,12 @@ function render() {
   }
 
   if (seenCount === 3) {
-    message.textContent = 'ทีมครบ 3! พลุฉลองล้อมฮีโร่ทุกคน';
+    message.textContent = 'ตรวจพบการ์ดครบ 3 ใบ · พลุฉลองรอบโมเดลแต่ละตัว';
   } else if (seenCount === 2) {
     message.textContent = pairEffect.message;
   } else if (seenCount === 1) {
     const hero = heroes.find((entry) => state[entry.key]);
-    message.textContent = `พบ ${hero.label} แล้ว · สแกนการ์ดคู่ให้เห็นพร้อมกันเพื่อเปิดคอมโบ`;
+    message.textContent = `พบ ${hero.label} แล้ว · เห็นการ์ดคู่พร้อมกันเพื่อแสดงเอฟเฟกต์พิเศษ`;
   } else {
     message.textContent = 'สแกนการ์ดแต่ละใบเพื่อดูโมเดลของฮีโร่นั้น';
   }
