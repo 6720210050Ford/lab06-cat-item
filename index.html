@@ -20,7 +20,7 @@
 <body>
   <header class="hud">
     <h1>AR Hero Collectibles</h1>
-    <p>Farmer <b id="farmer-status">ยังไม่พบ</b> · Artist <b id="painter-status">ยังไม่พบ</b> · Police <b id="police-status">ยังไม่พบ</b></p>
+    <p>Nature Hero <b id="farmer-status">ยังไม่พบ</b> · Little Artist <b id="painter-status">ยังไม่พบ</b> · City Hero <b id="police-status">ยังไม่พบ</b></p>
     <p id="team-message" role="status" aria-live="polite">สแกนการ์ดฮีโร่เพื่อเรียกทีม</p>
   </header>
 
@@ -37,21 +37,21 @@
     <a-light type="directional" intensity="1.2" position="0.5 1 1.5"></a-light>
 
     <a-entity id="farmer-target" mindar-image-target="targetIndex: 0">
-      <a-gltf-model id="farmer-model" src="#farmer-glb" position="0 -0.45 0.03"
-                    scale="0.5 0.5 0.5"
+      <a-gltf-model id="farmer-model" src="#farmer-glb" position="0 -0.61 0.18"
+                    scale="0.65 0.65 0.65"
                     animation__idle="property: rotation; from: 0 -4 0; to: 0 4 0; dur: 2200; dir: alternate; loop: true; easing: easeInOutSine"></a-gltf-model>
     </a-entity>
     <a-entity id="painter-target" mindar-image-target="targetIndex: 1">
-      <a-gltf-model id="painter-model" src="#painter-glb" position="0 -0.43 0.03"
-                    scale="0.5 0.5 0.5"
+      <a-gltf-model id="painter-model" src="#painter-glb" position="0 -0.59 0.18"
+                    scale="0.65 0.65 0.65"
                     animation__idle="property: rotation; from: 0 -5 0; to: 0 5 0; dur: 1900; dir: alternate; loop: true; easing: easeInOutSine"></a-gltf-model>
     </a-entity>
     <a-entity id="police-target" mindar-image-target="targetIndex: 2">
-      <a-gltf-model id="police-model" src="#police-glb" position="0 -0.43 0.03"
-                    scale="0.5 0.5 0.5"
+      <a-gltf-model id="police-model" src="#police-glb" position="0 -0.59 0.18"
+                    scale="0.65 0.65 0.65"
                     animation__idle="property: rotation; from: 0 -3 0; to: 0 3 0; dur: 2100; dir: alternate; loop: true; easing: easeInOutSine"></a-gltf-model>
     </a-entity>
   </a-scene>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
