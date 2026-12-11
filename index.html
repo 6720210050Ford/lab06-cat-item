@@ -20,7 +20,7 @@
   <header class="hud">
     <h1>AR Hero Collectibles</h1>
     <p>Nature Hero <b id="nature-status">ยังไม่พบ</b> · Little Artist <b id="painter-status">ยังไม่พบ</b> · City Hero <b id="police-status">ยังไม่พบ</b></p>
-    <p id="team-message" role="status" aria-live="polite">สแกนการ์ดฮีโร่เพื่อเรียกทีม</p>
+    <p id="team-message" role="status" aria-live="polite">สแกนการ์ดใบใดก็ได้เพื่อแสดงฮีโร่ครบ 3 ตัว</p>
   </header>
 
   <a-scene mindar-image="imageTargetSrc: assets/villager-trio.mind; maxTrack: 3"
@@ -35,22 +35,10 @@
     <a-light type="ambient" intensity="0.7"></a-light>
     <a-light type="directional" intensity="1.2" position="0.5 1 1.5"></a-light>
 
-    <a-entity id="nature-target" mindar-image-target="targetIndex: 0">
-      <a-gltf-model id="nature-model" src="#nature-glb" position="0 -0.59 0.18"
-                    scale="0.65 0.65 0.65"
-                    animation__idle="property: rotation; from: 0 -4 0; to: 0 4 0; dur: 2200; dir: alternate; loop: true; easing: easeInOutSine"></a-gltf-model>
-    </a-entity>
-    <a-entity id="painter-target" mindar-image-target="targetIndex: 1">
-      <a-gltf-model id="painter-model" src="#painter-glb" position="0 -0.59 0.18"
-                    scale="0.65 0.65 0.65"
-                    animation__idle="property: rotation; from: 0 -5 0; to: 0 5 0; dur: 1900; dir: alternate; loop: true; easing: easeInOutSine"></a-gltf-model>
-    </a-entity>
-    <a-entity id="police-target" mindar-image-target="targetIndex: 2">
-      <a-gltf-model id="police-model" src="#police-glb" position="0 -0.59 0.18"
-                    scale="0.65 0.65 0.65"
-                    animation__idle="property: rotation; from: 0 -3 0; to: 0 3 0; dur: 2100; dir: alternate; loop: true; easing: easeInOutSine"></a-gltf-model>
-    </a-entity>
+    <a-entity id="nature-target" mindar-image-target="targetIndex: 0"></a-entity>
+    <a-entity id="painter-target" mindar-image-target="targetIndex: 1"></a-entity>
+    <a-entity id="police-target" mindar-image-target="targetIndex: 2"></a-entity>
   </a-scene>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
